@@ -8,7 +8,7 @@ class LanguageController extends Controller
 {
     public function switch($locale)
     {
-        if (in_array($locale, ['english', 'malay', 'chinese'])) {
+        if (in_array($locale, ['english', 'malay'])) {
             Session::put('locale', $locale);
         }
         return back();

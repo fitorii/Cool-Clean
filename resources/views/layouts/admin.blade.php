@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <title>@yield('title', 'CoolClean')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .sidebar-collapsed aside { display: none; }
+        .sidebar-collapsed #menu-open { display: inline-flex; }
+    </style>
+    <script>
+        // Apply the saved menu state before the page draws, so the menu does not flash open.
+        try { if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed'); } catch (e) {}
+
+        function toggleSidebar() {
+            const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+        }
+    </script>
 </head>
 <body class="bg-slate-50 min-h-screen flex">
 
@@ -15,6 +28,9 @@
                 <img src="{{ asset('images/logo.png') }}" alt="CoolClean" class="w-9 h-9 object-contain">
             </div>
             <span class="text-xl font-bold tracking-tight">CoolClean</span>
+            <button type="button" onclick="toggleSidebar()" title="Hide menu" class="ml-auto p-1.5 rounded-md text-white/75 hover:text-white hover:bg-white/15 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
         </div>
 
         {{-- Language switcher --}}
@@ -26,10 +42,6 @@
             <form method="POST" action="{{ route('language.switch', 'malay') }}">
                 @csrf
                 <button class="text-xs font-semibold px-2.5 py-1 rounded-md transition {{ app()->getLocale() === 'malay' ? 'bg-white text-[#3C4A63]' : 'bg-white/15 text-white hover:bg-white/25' }}">MY</button>
-            </form>
-            <form method="POST" action="{{ route('language.switch', 'chinese') }}">
-                @csrf
-                <button class="text-xs font-semibold px-2.5 py-1 rounded-md transition {{ app()->getLocale() === 'chinese' ? 'bg-white text-[#3C4A63]' : 'bg-white/15 text-white hover:bg-white/25' }}">中文</button>
             </form>
         </div>
 
@@ -91,6 +103,10 @@
     </aside>
 
     <main class="flex-1 min-w-0 p-8">
+        <button type="button" id="menu-open" onclick="toggleSidebar()" class="hidden items-center gap-2 mb-4 px-3 py-2 rounded-lg text-sm font-semibold text-white shadow-sm" style="background-color: #4A5A7A;">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            Menu
+        </button>
         @yield('content')
     </main>
 
