@@ -129,4 +129,41 @@
         </tbody>
     </table>
 </div>
+
+{{-- Document photo popup --}}
+<div id="doc-preview" class="hidden fixed inset-0 z-50 bg-black/70 items-center justify-center p-4" onclick="if (event.target === this) closeDocPreview()">
+    <div class="bg-white rounded-xl shadow-xl max-w-3xl w-full overflow-hidden">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
+            <p id="doc-preview-label" class="font-semibold text-slate-700"></p>
+            <div class="flex items-center gap-1">
+                <a id="doc-preview-open" href="#" target="_blank" class="px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 rounded-lg">Open full size</a>
+                <button type="button" onclick="closeDocPreview()" aria-label="Close" class="w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center text-xl leading-none">&times;</button>
+            </div>
+        </div>
+        <div class="bg-slate-900 flex items-center justify-center">
+            <img id="doc-preview-img" src="" alt="" class="max-h-[75vh] w-auto object-contain">
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDocPreview(link) {
+        const box = document.getElementById('doc-preview');
+        document.getElementById('doc-preview-img').src = link.href;
+        document.getElementById('doc-preview-img').alt = link.dataset.docLabel;
+        document.getElementById('doc-preview-label').textContent = link.dataset.docLabel;
+        document.getElementById('doc-preview-open').href = link.href;
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+    }
+
+    function closeDocPreview() {
+        const box = document.getElementById('doc-preview');
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        document.getElementById('doc-preview-img').src = '';
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDocPreview(); });
+</script>
 @endsection

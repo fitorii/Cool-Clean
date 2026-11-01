@@ -4,7 +4,8 @@
         @php $doc = $documents[$userId][$type] ?? null; @endphp
         <div class="w-20 text-center">
             @if ($doc && $doc->AVAILABLE)
-                <a href="{{ route('admin.drivers.document', $doc->ID) }}" target="_blank" title="{{ $label }}">
+                <a href="{{ route('admin.drivers.document', $doc->ID) }}" target="_blank" title="{{ $label }}"
+                   data-doc-label="{{ $label }}" onclick="openDocPreview(this); return false;">
                     <img src="{{ route('admin.drivers.document', $doc->ID) }}" class="h-14 w-20 object-cover rounded border border-slate-200 hover:ring-2 hover:ring-blue-400" alt="{{ $label }}">
                 </a>
             @else
