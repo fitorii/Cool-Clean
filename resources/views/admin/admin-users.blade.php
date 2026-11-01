@@ -24,7 +24,7 @@
     </div>
 @endunless
 
-<div class="bg-white rounded-xl shadow overflow-hidden mb-6">
+<div class="bg-white rounded-xl shadow overflow-x-auto mb-6">
     <table class="w-full text-sm text-left">
         <thead>
             <tr class="text-slate-400 uppercase text-xs bg-slate-50 border-b border-slate-100">

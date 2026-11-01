@@ -6,13 +6,13 @@
 <h1 class="text-3xl font-bold text-slate-800">Operations Dashboard</h1>
 <p class="text-slate-500 mt-1 mb-6">Monitor bookings, drivers, payment status, and service progress.</p>
 
-<div class="rounded-2xl shadow-lg p-8 mb-6 text-white flex items-center justify-between" style="background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 60%, #14b8a6 100%);">
+<div class="rounded-2xl shadow-lg p-6 sm:p-8 mb-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6" style="background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 60%, #14b8a6 100%);">
     <div>
         <p class="text-sm font-semibold uppercase tracking-widest opacity-80">CoolClean Earnings</p>
-        <p class="font-extrabold mt-2" style="font-size: 3.75rem; line-height: 1;">RM {{ number_format($adminEarned, 2) }}</p>
+        <p class="font-extrabold mt-2 text-4xl sm:text-6xl" style="line-height: 1;">RM {{ number_format($adminEarned, 2) }}</p>
         <p class="text-base mt-3 opacity-90">{{ number_format($adminPercentage, 2) }}% of completed booking revenue</p>
     </div>
-    <div class="text-right opacity-90">
+    <div class="sm:text-right opacity-90">
         <p class="text-xs uppercase tracking-wider opacity-80">Completed Revenue</p>
         <p class="text-2xl font-bold">RM {{ number_format($completedRevenue, 2) }}</p>
         <p class="text-xs uppercase tracking-wider opacity-80 mt-3">Driver Earned</p>
@@ -20,46 +20,46 @@
     </div>
 </div>
 
-<div class="grid grid-cols-4 gap-4 mb-4">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Total Bookings</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">{{ $totalBookings }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">{{ $totalBookings }}</p>
     </div>
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Waiting Driver</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">{{ $waitingDriver }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">{{ $waitingDriver }}</p>
     </div>
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Online Drivers</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">{{ $onlineDrivers }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">{{ $onlineDrivers }}</p>
     </div>
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Completed Revenue</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($completedRevenue, 2) }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($completedRevenue, 2) }}</p>
     </div>
 </div>
 
-<div class="grid grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Booking Grand Total</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($bookingGrandTotal, 2) }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($bookingGrandTotal, 2) }}</p>
     </div>
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Payment Grand Total</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($paymentGrandTotal, 2) }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($paymentGrandTotal, 2) }}</p>
     </div>
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Completed Booking Cost</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($completedBookingCost, 2) }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($completedBookingCost, 2) }}</p>
     </div>
     <div class="bg-white rounded-xl shadow p-5">
         <p class="text-xs font-semibold text-slate-400 uppercase">Driver Earned</p>
-        <p class="text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($driverEarned, 2) }}</p>
+        <p class="text-xl sm:text-3xl font-bold text-slate-800 mt-2">RM {{ number_format($driverEarned, 2) }}</p>
         <p class="text-xs text-slate-400 mt-1">{{ number_format($driverPercentage, 2) }}%</p>
     </div>
 </div>
 
-<div class="grid grid-cols-2 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-xl shadow overflow-hidden">
         <div class="p-5 pb-0">
             <h2 class="font-bold text-lg text-slate-800 mb-4">Recent Bookings</h2>

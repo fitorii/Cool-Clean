@@ -20,7 +20,7 @@
 
 @if ($pendingDrivers->count() > 0)
 <h2 class="text-lg font-semibold text-slate-700 mb-3">Pending Approval ({{ $pendingDrivers->count() }})</h2>
-<div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+<div class="bg-white rounded-xl shadow overflow-x-auto mb-8">
     <table class="w-full text-sm text-left">
         <thead>
             <tr class="text-slate-400 uppercase text-xs bg-slate-50 border-b border-slate-100">
@@ -76,7 +76,7 @@
 @endif
 
 <h2 class="text-lg font-semibold text-slate-700 mb-3">All Drivers</h2>
-<div class="bg-white rounded-xl shadow overflow-hidden">
+<div class="bg-white rounded-xl shadow overflow-x-auto">
     <table class="w-full text-sm text-left">
         <thead>
             <tr class="text-slate-400 uppercase text-xs bg-slate-50 border-b border-slate-100">

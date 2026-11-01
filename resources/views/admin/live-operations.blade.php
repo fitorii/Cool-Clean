@@ -7,7 +7,7 @@
 <p class="text-slate-500 mt-1 mb-6">Snapshot of active bookings and drivers currently online. Refresh the page to update.</p>
 
 <div class="grid grid-cols-1 gap-6">
-    <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="bg-white rounded-xl shadow overflow-x-auto">
         <div class="p-5 pb-0"><h2 class="font-bold text-lg text-slate-800 mb-4">Active Bookings</h2></div>
         <table class="w-full text-sm text-left whitespace-nowrap">
             <thead>
@@ -41,7 +41,7 @@
         </table>
     </div>
 
-    <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="bg-white rounded-xl shadow overflow-x-auto">
         <div class="p-5 pb-0"><h2 class="font-bold text-lg text-slate-800 mb-4">Drivers Online</h2></div>
         <table class="w-full text-sm text-left whitespace-nowrap">
             <thead>

@@ -6,7 +6,7 @@
 <h1 class="text-3xl font-bold text-slate-800">Customer Management</h1>
 <p class="text-slate-500 mt-1 mb-6">View all registered customers and their details.</p>
 
-<div class="bg-white rounded-xl shadow overflow-hidden">
+<div class="bg-white rounded-xl shadow overflow-x-auto">
     <table class="w-full text-sm text-left">
         <thead>
             <tr class="text-slate-400 uppercase text-xs bg-slate-50 border-b border-slate-100">

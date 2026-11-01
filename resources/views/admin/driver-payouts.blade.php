@@ -6,7 +6,7 @@
 <h1 class="text-3xl font-bold text-slate-800">Driver Payouts</h1>
 <p class="text-slate-500 mt-1 mb-6">Track earnings and payout status for each driver.</p>
 
-<div class="bg-white rounded-xl shadow overflow-hidden">
+<div class="bg-white rounded-xl shadow overflow-x-auto">
     <table class="w-full text-sm text-left whitespace-nowrap">
         <thead>
             <tr class="text-slate-400 uppercase text-xs bg-slate-50 border-b border-slate-100">

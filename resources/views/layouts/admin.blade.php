@@ -2,17 +2,32 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'CoolClean')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        .sidebar-collapsed aside { display: none; }
-        .sidebar-collapsed #menu-open { display: inline-flex; }
+        /* Phones and tablets: the menu slides in over the page. */
+        @media (max-width: 1023px) {
+            aside { position: fixed; inset: 0 auto 0 0; z-index: 40; transform: translateX(-100%); transition: transform .2s; }
+            .sidebar-open aside { transform: none; }
+            .sidebar-open #menu-overlay { display: block; }
+            #menu-open { display: inline-flex; }
+        }
+        /* Desktop: the menu sits beside the page and can be hidden. */
+        @media (min-width: 1024px) {
+            .sidebar-collapsed aside { display: none; }
+            .sidebar-collapsed #menu-open { display: inline-flex; }
+        }
     </style>
     <script>
         // Apply the saved menu state before the page draws, so the menu does not flash open.
         try { if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed'); } catch (e) {}
 
         function toggleSidebar() {
+            if (window.matchMedia('(max-width: 1023px)').matches) {
+                document.documentElement.classList.toggle('sidebar-open');
+                return;
+            }
             const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
             try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) {}
         }
@@ -102,7 +117,9 @@
         </nav>
     </aside>
 
-    <main class="flex-1 min-w-0 p-8">
+    <div id="menu-overlay" onclick="toggleSidebar()" class="hidden fixed inset-0 z-30 bg-black/40"></div>
+
+    <main class="flex-1 min-w-0 p-4 sm:p-8">
         <button type="button" id="menu-open" onclick="toggleSidebar()" class="hidden items-center gap-2 mb-4 px-3 py-2 rounded-lg text-sm font-semibold text-white shadow-sm" style="background-color: #4A5A7A;">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             Menu
