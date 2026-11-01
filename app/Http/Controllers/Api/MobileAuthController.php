@@ -136,12 +136,12 @@ class MobileAuthController extends Controller
                 'SERVICE_STATE' => $data['serviceState'] ?? null, 'CURRENT_LATITUDE' => $data['serviceLatitude'] ?? null,
                 'CURRENT_LONGITUDE' => $data['serviceLongitude'] ?? null, 'AVAILABILITY_STATUS' => 'OFFLINE',
             ]);
-            // Documents are kept on the private disk (not publicly reachable); only logged-in admins can view them.
+            // Document photos are kept in the database (never publicly reachable); only logged-in admins can view them.
             foreach (['IC' => 'icDocument', 'LICENCE' => 'licenceDocument', 'VEHICLE' => 'vehicleDocument'] as $type => $field) {
                 $file = $request->file($field);
-                $path = $file->storeAs('driver_documents/'.$user->ID, strtolower($type).'_'.time().'.'.($file->extension() ?: 'jpg'), 'local');
                 DB::table('DRIVER_DOCUMENTS')->insert([
-                    'USER_ID' => $user->ID, 'DOC_TYPE' => $type, 'FILE_PATH' => $path,
+                    'USER_ID' => $user->ID, 'DOC_TYPE' => $type, 'FILE_PATH' => null,
+                    'FILE_DATA' => base64_encode($file->get()), 'MIME_TYPE' => $file->getMimeType(),
                     'ORIGINAL_NAME' => $file->getClientOriginalName(), 'UPLOADED_AT' => now(),
                 ]);
             }

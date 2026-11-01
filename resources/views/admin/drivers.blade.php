@@ -12,6 +12,12 @@
     </div>
 @endif
 
+@if ($errors->any())
+    <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 text-red-700 text-sm font-medium">
+        {{ $errors->first() }}
+    </div>
+@endif
+
 @php
     $docLabels = ['IC' => 'IC / Passport', 'LICENCE' => 'Driving licence', 'VEHICLE' => 'Vehicle registration'];
     $pendingDrivers = $drivers->filter(fn($d) => strtoupper($d->user->STATUS ?? '') === 'PENDING_APPROVAL');
@@ -49,14 +55,7 @@
                     <td class="py-3 px-5 text-slate-500">{{ $driver->VEHICLE_TYPE ?? '-' }} ({{ $driver->VEHICLE_PLATE ?? '-' }})</td>
                     <td class="py-3 px-5 text-slate-500">{{ $driver->SERVICE_ADDRESS ?? '-' }}, {{ $driver->SERVICE_CITY ?? '-' }}</td>
                     <td class="py-3 px-5">
-                        @forelse (($documents[$driver->user->ID] ?? collect()) as $doc)
-                            <a href="{{ route('admin.drivers.document', $doc->ID) }}" target="_blank" class="inline-block mr-2 mb-1 text-center" title="{{ $docLabels[$doc->DOC_TYPE] ?? $doc->DOC_TYPE }}">
-                                <img src="{{ route('admin.drivers.document', $doc->ID) }}" class="h-14 w-20 object-cover rounded border border-slate-200 hover:ring-2 hover:ring-blue-400" alt="">
-                                <span class="block text-[10px] text-slate-500">{{ $docLabels[$doc->DOC_TYPE] ?? $doc->DOC_TYPE }}</span>
-                            </a>
-                        @empty
-                            <span class="text-xs text-slate-400">No documents</span>
-                        @endforelse
+                        @include('admin.partials.driver-documents', ['userId' => $driver->user->ID])
                     </td>
                     <td class="py-3 px-5 text-right whitespace-nowrap">
                         <form method="POST" action="{{ route('admin.drivers.approve', $driver->user->ID) }}" class="inline">
@@ -121,14 +120,7 @@
                     <td class="py-3 px-5 text-slate-500">{{ $driver->VEHICLE_PLATE ?? '-' }}</td>
                     <td class="py-3 px-5 text-slate-500">{{ $driver->SERVICE_CITY ?? '-' }}</td>
                     <td class="py-3 px-5">
-                        @forelse (($documents[$driver->user->ID] ?? collect()) as $doc)
-                            <a href="{{ route('admin.drivers.document', $doc->ID) }}" target="_blank" class="inline-block mr-2 mb-1 text-center" title="{{ $docLabels[$doc->DOC_TYPE] ?? $doc->DOC_TYPE }}">
-                                <img src="{{ route('admin.drivers.document', $doc->ID) }}" class="h-14 w-20 object-cover rounded border border-slate-200 hover:ring-2 hover:ring-blue-400" alt="">
-                                <span class="block text-[10px] text-slate-500">{{ $docLabels[$doc->DOC_TYPE] ?? $doc->DOC_TYPE }}</span>
-                            </a>
-                        @empty
-                            <span class="text-xs text-slate-400">No documents</span>
-                        @endforelse
+                        @include('admin.partials.driver-documents', ['userId' => $driver->user->ID])
                     </td>
                 </tr>
             @empty

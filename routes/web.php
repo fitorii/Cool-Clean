@@ -53,4 +53,5 @@ Route::post('/admin/change-password', [ChangePasswordController::class, 'update'
 Route::post('/admin/services/{id}/update', [ServiceController::class, 'updateService'])->name('admin.services.update');
 Route::post('/admin/admin-users/{id}/delete', [AdminUserController::class, 'destroy'])->name('admin.admin-users.destroy');
 Route::get('/admin/drivers/document/{id}', [DriverController::class, 'document'])->name('admin.drivers.document');
+Route::post('/admin/drivers/{userId}/documents/{type}', [DriverController::class, 'uploadDocument'])->name('admin.drivers.document.upload');
 Route::post('/admin/services/store', [ServiceController::class, 'storeService'])->name('admin.services.store');

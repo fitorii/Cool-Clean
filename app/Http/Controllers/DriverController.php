@@ -7,6 +7,7 @@ use App\Models\QueuedEmail;
 use App\Models\User;
 use App\Services\FirebasePushService;
 use App\Services\QueuedEmailSender;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +21,19 @@ class DriverController extends Controller
         }
 
         $drivers = Driver::with('user')->get();
-        $documents = DB::table('DRIVER_DOCUMENTS')->orderBy('ID')->get()->groupBy('USER_ID');
+
+        // Latest document of each type per driver, without loading the photos themselves.
+        $documents = DB::table('DRIVER_DOCUMENTS')
+            ->select('ID', 'USER_ID', 'DOC_TYPE', 'FILE_PATH')
+            ->selectRaw('FILE_DATA IS NOT NULL AS HAS_DATA')
+            ->orderBy('ID')
+            ->get()
+            ->each(function ($doc) {
+                $doc->AVAILABLE = $doc->HAS_DATA
+                    || ($doc->FILE_PATH && Storage::disk('local')->exists($doc->FILE_PATH));
+            })
+            ->groupBy('USER_ID')
+            ->map(fn ($docs) => $docs->keyBy('DOC_TYPE'));
 
         return view('admin.drivers', compact('drivers', 'documents'));
     }
@@ -33,9 +46,53 @@ class DriverController extends Controller
         }
 
         $doc = DB::table('DRIVER_DOCUMENTS')->where('ID', $id)->first();
-        abort_if(! $doc || ! Storage::disk('local')->exists($doc->FILE_PATH), 404);
+        abort_if(! $doc, 404);
+
+        if ($doc->FILE_DATA) {
+            return response(base64_decode($doc->FILE_DATA), 200, [
+                'Content-Type' => $doc->MIME_TYPE ?: 'image/jpeg',
+                'Cache-Control' => 'private, max-age=3600',
+            ]);
+        }
+
+        // Older uploads that were saved as files on the server.
+        abort_if(! $doc->FILE_PATH || ! Storage::disk('local')->exists($doc->FILE_PATH), 404);
 
         return Storage::disk('local')->response($doc->FILE_PATH);
+    }
+
+    /** Lets an admin upload a missing document photo, or replace one, for a driver. */
+    public function uploadDocument(Request $request, $userId, $type)
+    {
+        if (!Session::has('admin_id')) {
+            return redirect()->route('login');
+        }
+
+        abort_unless(in_array($type, ['IC', 'LICENCE', 'VEHICLE'], true), 404);
+        abort_unless(User::where('ID', $userId)->exists(), 404);
+
+        $request->validate(
+            ['document' => ['required', 'image', 'max:8192']],
+            ['document.image' => 'The document must be a photo (JPG or PNG).']
+        );
+
+        $file = $request->file('document');
+        $fields = [
+            'FILE_PATH' => null,
+            'FILE_DATA' => base64_encode($file->get()),
+            'MIME_TYPE' => $file->getMimeType(),
+            'ORIGINAL_NAME' => $file->getClientOriginalName(),
+            'UPLOADED_AT' => now(),
+        ];
+
+        $existing = DB::table('DRIVER_DOCUMENTS')->where('USER_ID', $userId)->where('DOC_TYPE', $type)->orderByDesc('ID')->first();
+        if ($existing) {
+            DB::table('DRIVER_DOCUMENTS')->where('ID', $existing->ID)->update($fields);
+        } else {
+            DB::table('DRIVER_DOCUMENTS')->insert(['USER_ID' => $userId, 'DOC_TYPE' => $type] + $fields);
+        }
+
+        return back()->with('status', 'Document uploaded.');
     }
 
     public function approve($id)
