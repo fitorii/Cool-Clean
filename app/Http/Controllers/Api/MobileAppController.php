@@ -386,30 +386,19 @@ class MobileAppController extends Controller
         return 6371 * 2 * atan2(sqrt($h), sqrt(1 - $h));
     }
 
-    /** @return array{lat: float, lng: float}|null  Google (if GOOGLE_MAPS_API_KEY is set), else OpenStreetMap. */
+    /** @return array{lat: float, lng: float}|null */
     private function geocodeAddress(string $address): ?array
     {
-        if (trim($address) === '') return null;
-        try {
-            $key = env('GOOGLE_MAPS_API_KEY');
-            if ($key) {
-                $json = \Illuminate\Support\Facades\Http::timeout(8)->get('https://maps.googleapis.com/maps/api/geocode/json', [
-                    'address' => $address.', Malaysia', 'region' => 'my', 'key' => $key,
-                ])->json();
-                if (($json['status'] ?? '') === 'OK') {
-                    $loc = $json['results'][0]['geometry']['location'];
-                    return ['lat' => round((float) $loc['lat'], 7), 'lng' => round((float) $loc['lng'], 7)];
-                }
-            }
-            $rows = \Illuminate\Support\Facades\Http::timeout(8)
-                ->withHeaders(['User-Agent' => 'CoolClean-StudentProject/1.0 (coolclean.noreply@gmail.com)'])
-                ->get('https://nominatim.openstreetmap.org/search', ['q' => $address, 'format' => 'json', 'countrycodes' => 'my', 'limit' => 1])
-                ->json();
-            if (! empty($rows[0])) return ['lat' => round((float) $rows[0]['lat'], 7), 'lng' => round((float) $rows[0]['lon'], 7)];
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Laundry geocoding failed', ['error' => $e->getMessage()]);
-        }
-        return null;
+        return \App\Services\Geocoder::lookup($address);
+    }
+
+    /** The driver app reports its GPS position while online or on a job; the admin live map reads it. */
+    public function updateLocation(Request $request, User $user): JsonResponse
+    {
+        $driver = $this->driver($user);
+        $data = $request->validate(['lat' => ['required', 'numeric', 'between:-90,90'], 'lng' => ['required', 'numeric', 'between:-180,180']]);
+        $driver->update(['CURRENT_LATITUDE' => round((float) $data['lat'], 7), 'CURRENT_LONGITUDE' => round((float) $data['lng'], 7), 'LAST_LOCATION_AT' => now()]);
+        return response()->json(['message' => 'Location updated.']);
     }
 
     public function acceptJob(User $user, Booking $booking): JsonResponse

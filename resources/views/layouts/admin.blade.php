@@ -82,6 +82,10 @@
                 <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.live-operations') ? 'bg-white' : 'bg-white/40' }}"></span>
                 {{ __('nav.live_operations') }}
             </a>
+            <a href="{{ route('admin.live-operations-new') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.live-operations-new') ? 'font-semibold shadow-sm' : 'text-white/75 hover:text-white' }}" @if(request()->routeIs('admin.live-operations-new')) style="background-color: #2F3B52;" @else onmouseover="this.style.backgroundColor='#3C4A63'" onmouseout="this.style.backgroundColor='transparent'" @endif>
+                <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.live-operations-new') ? 'bg-white' : 'bg-white/40' }}"></span>
+                {{ __('nav.live_operations_new') }}
+            </a>
             <a href="{{ route('admin.services') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.services') ? 'font-semibold shadow-sm' : 'text-white/75 hover:text-white' }}" @if(request()->routeIs('admin.services')) style="background-color: #2F3B52;" @else onmouseover="this.style.backgroundColor='#3C4A63'" onmouseout="this.style.backgroundColor='transparent'" @endif>
                 <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.services') ? 'bg-white' : 'bg-white/40' }}"></span>
                 {{ __('nav.services') }}

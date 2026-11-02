@@ -43,6 +43,7 @@ Route::prefix('mobile')->controller(MobileAppController::class)->group(function 
     Route::post('/drivers/{user}/bank-accounts', 'addDriverBankAccount');
     Route::post('/drivers/{user}/bank-accounts/{accountId}/delete', 'deleteDriverBankAccount')->whereNumber('accountId');
     Route::post('/drivers/{user}/availability', 'updateAvailability');
+    Route::post('/drivers/{user}/location', 'updateLocation');
     Route::post('/drivers/{user}/jobs/{booking}/accept', 'acceptJob');
     Route::post('/drivers/{user}/jobs/{booking}/reject', 'rejectJob');
     Route::post('/drivers/{user}/jobs/{booking}/status', 'updateJobStatus');

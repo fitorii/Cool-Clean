@@ -5,6 +5,7 @@ return [
     'customers' => '客户',
     'drivers' => '司机',
     'live_operations' => '实时操作',
+    'live_operations_new' => '实时操作 (新)',
     'services' => '服务',
     'laundry_locations' => '洗衣地点',
     'payments' => '付款',

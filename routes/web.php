@@ -12,6 +12,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\DriverPayoutController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\LiveOperationController;
+use App\Http\Controllers\LiveMapController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\LanguageController;
 
@@ -34,6 +35,8 @@ Route::get('/admin/drivers', [DriverController::class, 'index'])->name('admin.dr
 Route::post('/admin/drivers/{id}/approve', [DriverController::class, 'approve'])->name('admin.drivers.approve');
 Route::post('/admin/drivers/{id}/reject', [DriverController::class, 'reject'])->name('admin.drivers.reject');
 Route::get('/admin/live-operations', [LiveOperationController::class, 'index'])->name('admin.live-operations');
+Route::get('/admin/live-operations-new', [LiveMapController::class, 'index'])->name('admin.live-operations-new');
+Route::get('/admin/live-operations-new/data', [LiveMapController::class, 'data'])->name('admin.live-operations-new.data');
 Route::get('/admin/services', [ServiceController::class, 'index'])->name('admin.services');
 Route::get('/admin/laundry-locations', [LaundryLocationController::class, 'index'])->name('admin.laundry-locations');
 Route::get('/admin/laundry-locations/create', [LaundryLocationController::class, 'create'])->name('admin.laundry-locations.create');
