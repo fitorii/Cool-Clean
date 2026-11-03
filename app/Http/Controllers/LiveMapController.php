@@ -9,7 +9,7 @@ use App\Services\Geocoder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
 
-/** Live Operations (New): a map of drivers, customers and laundries that refreshes itself. */
+/** Live Operations: a map of drivers, customers and laundries that refreshes itself. */
 class LiveMapController extends Controller
 {
     /** Bookings that are paid and not finished yet. */
@@ -27,7 +27,7 @@ class LiveMapController extends Controller
             return redirect()->route('login');
         }
 
-        return view('admin.live-operations-new');
+        return view('admin.live-operations');
     }
 
     public function data()
