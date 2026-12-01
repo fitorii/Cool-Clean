@@ -98,6 +98,10 @@
                 <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.driver-payouts') ? 'bg-white' : 'bg-white/40' }}"></span>
                 {{ __('nav.driver_payouts') }}
             </a>
+            <a href="{{ route('admin.reports') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.reports') ? 'font-semibold shadow-sm' : 'text-white/75 hover:text-white' }}" @if(request()->routeIs('admin.reports')) style="background-color: #2F3B52;" @else onmouseover="this.style.backgroundColor='#3C4A63'" onmouseout="this.style.backgroundColor='transparent'" @endif>
+                <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.reports') ? 'bg-white' : 'bg-white/40' }}"></span>
+                {{ __('nav.reports') }}
+            </a>
             <a href="{{ route('admin.admin-users') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.admin-users') ? 'font-semibold shadow-sm' : 'text-white/75 hover:text-white' }}" @if(request()->routeIs('admin.admin-users')) style="background-color: #2F3B52;" @else onmouseover="this.style.backgroundColor='#3C4A63'" onmouseout="this.style.backgroundColor='transparent'" @endif>
                 <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.admin-users') ? 'bg-white' : 'bg-white/40' }}"></span>
                 {{ __('nav.admin_users') }}

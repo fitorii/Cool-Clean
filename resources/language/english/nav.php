@@ -9,6 +9,7 @@ return [
     'laundry_locations' => 'Laundry Locations',
     'payments' => 'Payments',
     'driver_payouts' => 'Driver Payouts',
+    'reports' => 'Reports',
     'admin_users' => 'Admin Users',
     'change_password' => 'Change Password',
     'logout' => 'Logout',

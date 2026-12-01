@@ -82,6 +82,14 @@ class MobileAuthController extends Controller
         if (in_array($user->ROLE, ['ADMIN', 'SUPER_ADMIN'], true)) {
             return $this->error('Admin users must use the web portal.', 403);
         }
+        if (in_array($user->STATUS, ['SUSPENDED', 'BLOCKED'], true)) {
+            // The app shows a dedicated "account suspended / blocked" page using these fields.
+            return response()->json([
+                'message' => 'Your account has been '.strtolower($user->STATUS).'.',
+                'accountStatus' => $user->STATUS,
+                'reason' => $user->STATUS_REASON,
+            ], 403);
+        }
         if (in_array($user->STATUS, ['INACTIVE', 'REJECTED'], true)) {
             return $this->error('This account is not active.', 403);
         }
