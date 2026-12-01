@@ -25,6 +25,7 @@ class Booking extends Model
             'PICKUP_DATE_TIME' => 'datetime',
             'COMPLETED_AT' => 'datetime',
             'RATED_AT' => 'datetime',
+            'DRIVER_RATED_AT' => 'datetime',
             'PICKUP_PROOF_AT' => 'datetime',
             'DELIVERY_PROOF_AT' => 'datetime',
         ];

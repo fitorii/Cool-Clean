@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppRating;
 use App\Models\Booking;
 use App\Models\BookingEarning;
 use App\Models\BookingStatusHistory;
@@ -12,6 +13,7 @@ use App\Models\Driver;
 use App\Models\LaundryLocation;
 use App\Models\LaundryService;
 use App\Models\Payment;
+use App\Models\Report;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\FirebasePushService;
@@ -490,6 +492,141 @@ class MobileAppController extends Controller
         return response()->json($this->bookingResponse($booking->fresh(['customer.user', 'driver.user'])));
     }
 
+    /** The driver rates the customer after finishing a job (1-5 stars + optional comment). Admin sees it on the Reports page. */
+    public function rateCustomer(Request $request, User $user, Booking $booking): JsonResponse
+    {
+        $this->ownsDriverBooking($user, $booking);
+        if ($booking->BOOKING_STATUS !== 'COMPLETED') $this->fail('You can rate the customer after the job is completed.');
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:1000']]);
+        $booking->update(['DRIVER_RATING' => $data['rating'], 'DRIVER_COMMENT' => $data['comment'] ?? null, 'DRIVER_RATED_AT' => now()]);
+        return response()->json($this->bookingResponse($booking->fresh(['customer.user', 'driver.user'])));
+    }
+
+    /**
+     * The user's own average star rating, shown on their app home page.
+     * Driver: average of the stars customers gave them. Customer: average of the stars drivers gave them.
+     */
+    public function ratingSummary(User $user): JsonResponse
+    {
+        $query = null;
+        $column = null;
+        if ($user->ROLE === 'DRIVER' && $user->driver) {
+            $query = Booking::where('DRIVER_ID', $user->driver->ID);
+            $column = 'CUSTOMER_RATING';
+        } elseif ($user->ROLE === 'CUSTOMER' && $user->customer) {
+            $query = Booking::where('CUSTOMER_ID', $user->customer->ID);
+            $column = 'DRIVER_RATING';
+        }
+        if ($query === null) return response()->json(['average' => null, 'count' => 0]);
+
+        $query->whereNotNull($column);
+        $count = (clone $query)->count();
+        return response()->json([
+            'average' => $count ? round((float) (clone $query)->avg($column), 1) : null,
+            'count' => $count,
+        ]);
+    }
+
+    /** Current account status. The driver app checks this regularly so a suspended or blocked driver is logged out of the app. */
+    public function accountStatus(User $user): JsonResponse
+    {
+        return response()->json([
+            'status' => $user->STATUS,
+            'reason' => in_array($user->STATUS, ['SUSPENDED', 'BLOCKED'], true) ? $user->STATUS_REASON : null,
+        ]);
+    }
+
+    /** Can this customer rate the app yet (needs at least one completed order), and have they already? */
+    public function appRatingStatus(User $user): JsonResponse
+    {
+        $customer = $this->customer($user);
+        $rating = AppRating::where('USER_ID', $user->ID)->first();
+        return response()->json([
+            'eligible' => Booking::where('CUSTOMER_ID', $customer->ID)->where('BOOKING_STATUS', 'COMPLETED')->exists(),
+            'rated' => $rating !== null,
+            'rating' => $rating?->RATING,
+            'comment' => $rating?->COMMENT,
+        ]);
+    }
+
+    /** The customer rates the app (1-5 stars + optional comment). One rating per user; sending again updates it. */
+    public function rateApp(Request $request, User $user): JsonResponse
+    {
+        $customer = $this->customer($user);
+        if (!Booking::where('CUSTOMER_ID', $customer->ID)->where('BOOKING_STATUS', 'COMPLETED')->exists()) {
+            $this->fail('You can rate the app after your first completed order.');
+        }
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:1000']]);
+        $existing = AppRating::where('USER_ID', $user->ID)->first();
+        if ($existing) {
+            $existing->update(['RATING' => $data['rating'], 'COMMENT' => $data['comment'] ?? null, 'UPDATED_AT' => now()]);
+        } else {
+            AppRating::create(['USER_ID' => $user->ID, 'RATING' => $data['rating'], 'COMMENT' => $data['comment'] ?? null, 'CREATED_AT' => now(), 'UPDATED_AT' => now()]);
+        }
+        return response()->json(['message' => 'Thanks for rating CoolClean!']);
+    }
+
+    /** A customer or driver reports a problem to the admin, optionally about one of their bookings. */
+    public function submitReport(Request $request, User $user): JsonResponse
+    {
+        $role = $this->reporterRole($user);
+        $data = $request->validate([
+            'category' => ['nullable', 'string', 'in:'.implode(',', Report::CATEGORIES)],
+            'subject' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:2000'],
+            'bookingId' => ['nullable', 'integer'],
+            'photo' => ['nullable', 'string', 'max:1500000'],
+        ]);
+        if (! empty($data['photo']) && ! preg_match('#^data:image/(jpeg|png|webp);base64,#', $data['photo'])) {
+            $this->fail('The photo must be a JPEG, PNG or WebP image.');
+        }
+
+        $bookingId = null;
+        if (! empty($data['bookingId'])) {
+            $booking = Booking::find($data['bookingId']) ?? $this->fail('Booking was not found.', 404);
+            if ($role === 'CUSTOMER') $this->ownsCustomerBooking($user, $booking);
+            else $this->ownsDriverBooking($user, $booking);
+            $bookingId = $booking->ID;
+        }
+
+        $report = Report::create([
+            'REPORTER_USER_ID' => $user->ID,
+            'REPORTER_ROLE' => $role,
+            'BOOKING_ID' => $bookingId,
+            'CATEGORY' => $data['category'] ?? 'OTHER',
+            'SUBJECT' => trim($data['subject']),
+            'DESCRIPTION' => trim($data['description']),
+            'PHOTO_IMAGE' => ! empty($data['photo']) ? $data['photo'] : null,
+            'STATUS' => 'OPEN',
+            'CREATED_AT' => now(),
+        ]);
+
+        return response()->json($this->reportResponse($report->load('booking')), 201);
+    }
+
+    /** The reports this customer or driver has sent, newest first, with the admin's status and remarks. */
+    public function userReports(User $user): JsonResponse
+    {
+        $this->reporterRole($user);
+        // The photo itself is not loaded here (it is big); HAS_PHOTO only says whether one is attached.
+        return response()->json(Report::with('booking')
+            ->select(['ID', 'REPORTER_USER_ID', 'REPORTER_ROLE', 'BOOKING_ID', 'CATEGORY', 'SUBJECT', 'DESCRIPTION', 'STATUS', 'ADMIN_REMARKS', 'HANDLED_BY_USER_ID', 'CREATED_AT', 'UPDATED_AT', 'RESOLVED_AT'])
+            ->selectRaw('(PHOTO_IMAGE IS NOT NULL) AS HAS_PHOTO')
+            ->where('REPORTER_USER_ID', $user->ID)->latest('CREATED_AT')->get()->map(fn ($r) => $this->reportResponse($r)));
+    }
+
+    private function reporterRole(User $user): string
+    {
+        if ($user->ROLE === 'CUSTOMER') { $this->customer($user); return 'CUSTOMER'; }
+        if ($user->ROLE === 'DRIVER') { $this->driver($user); return 'DRIVER'; }
+        $this->fail('Reports can only be sent from customer or driver accounts.', 403);
+    }
+
+    private function reportResponse(Report $r): array
+    {
+        return ['id' => $r->ID, 'category' => $r->CATEGORY, 'subject' => $r->SUBJECT, 'description' => $r->DESCRIPTION, 'status' => $r->STATUS, 'adminRemarks' => $r->ADMIN_REMARKS, 'bookingId' => $r->BOOKING_ID, 'bookingNo' => $r->booking?->BOOKING_NO, 'hasPhoto' => (bool) ($r->HAS_PHOTO ?? ! empty($r->PHOTO_IMAGE)), 'createdAt' => $r->CREATED_AT?->toISOString(), 'resolvedAt' => $r->RESOLVED_AT?->toISOString()];
+    }
+
     public function updateProfile(Request $request, User $user): JsonResponse
     {
         if (! in_array($user->ROLE, ['CUSTOMER','DRIVER'], true)) $this->fail('Mobile profile is only available for customer and driver accounts.', 403);
@@ -578,7 +715,7 @@ class MobileAppController extends Controller
         ]);
     }
     private function distance(Driver $driver,Booking $booking): ?float { if($driver->CURRENT_LATITUDE===null||$booking->PICKUP_LATITUDE===null)return null; $lat1=deg2rad((float)$driver->CURRENT_LATITUDE);$lat2=deg2rad((float)$booking->PICKUP_LATITUDE);$dlat=$lat2-$lat1;$dlon=deg2rad((float)$booking->PICKUP_LONGITUDE-(float)$driver->CURRENT_LONGITUDE);$a=sin($dlat/2)**2+cos($lat1)*cos($lat2)*sin($dlon/2)**2;return round(6371*2*atan2(sqrt($a),sqrt(1-$a)),2); }
-    private function bookingResponse(Booking $b,int $unread=0,?float $distance=null): array { return ['id'=>$b->ID,'bookingNo'=>$b->BOOKING_NO,'customerName'=>$b->customer?->user?->FULL_NAME,'driverName'=>$b->driver?->user?->FULL_NAME,'serviceSummary'=>$b->SERVICE_SUMMARY,'pickupAddress'=>$b->PICKUP_ADDRESS,'pickupPostcode'=>$b->PICKUP_POSTCODE,'pickupCity'=>$b->PICKUP_CITY,'pickupState'=>$b->PICKUP_STATE,'pickupLatitude'=>$b->PICKUP_LATITUDE===null?null:(float)$b->PICKUP_LATITUDE,'pickupLongitude'=>$b->PICKUP_LONGITUDE===null?null:(float)$b->PICKUP_LONGITUDE,'status'=>$b->BOOKING_STATUS,'laundryFee'=>(float)$b->LAUNDRY_FEE,'laundryCost'=>$b->LAUNDRY_COST===null?null:(float)$b->LAUNDRY_COST,'bagCount'=>$b->BAG_COUNT===null?null:(int)$b->BAG_COUNT,'serviceFee'=>(float)$b->SERVICE_FEE,'deliveryFee'=>(float)$b->DELIVERY_FEE,'totalAmount'=>(float)$b->TOTAL_AMOUNT,'pickupDateTime'=>$b->PICKUP_DATE_TIME?->toISOString(),'createdAt'=>$b->CREATED_AT?->toISOString(),'completedAt'=>$b->COMPLETED_AT?->toISOString(),'aging'=>$b->CREATED_AT?->diffForHumans(),'customerRating'=>$b->CUSTOMER_RATING,'customerComment'=>$b->CUSTOMER_COMMENT,'unreadMessageCount'=>$unread,'distanceKm'=>$distance]; }
+    private function bookingResponse(Booking $b,int $unread=0,?float $distance=null): array { return ['id'=>$b->ID,'bookingNo'=>$b->BOOKING_NO,'customerName'=>$b->customer?->user?->FULL_NAME,'driverName'=>$b->driver?->user?->FULL_NAME,'serviceSummary'=>$b->SERVICE_SUMMARY,'pickupAddress'=>$b->PICKUP_ADDRESS,'pickupPostcode'=>$b->PICKUP_POSTCODE,'pickupCity'=>$b->PICKUP_CITY,'pickupState'=>$b->PICKUP_STATE,'pickupLatitude'=>$b->PICKUP_LATITUDE===null?null:(float)$b->PICKUP_LATITUDE,'pickupLongitude'=>$b->PICKUP_LONGITUDE===null?null:(float)$b->PICKUP_LONGITUDE,'status'=>$b->BOOKING_STATUS,'laundryFee'=>(float)$b->LAUNDRY_FEE,'laundryCost'=>$b->LAUNDRY_COST===null?null:(float)$b->LAUNDRY_COST,'bagCount'=>$b->BAG_COUNT===null?null:(int)$b->BAG_COUNT,'serviceFee'=>(float)$b->SERVICE_FEE,'deliveryFee'=>(float)$b->DELIVERY_FEE,'totalAmount'=>(float)$b->TOTAL_AMOUNT,'pickupDateTime'=>$b->PICKUP_DATE_TIME?->toISOString(),'createdAt'=>$b->CREATED_AT?->toISOString(),'completedAt'=>$b->COMPLETED_AT?->toISOString(),'aging'=>$b->CREATED_AT?->diffForHumans(),'customerRating'=>$b->CUSTOMER_RATING,'customerComment'=>$b->CUSTOMER_COMMENT,'driverRating'=>$b->DRIVER_RATING,'driverComment'=>$b->DRIVER_COMMENT,'unreadMessageCount'=>$unread,'distanceKm'=>$distance]; }
     /** Steps the driver does not need to do, based on the services the customer ordered. */
     private function skippedSteps(Booking $booking): array
     {
