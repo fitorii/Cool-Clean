@@ -9,6 +9,7 @@ return [
     'laundry_locations' => 'Lokasi Dobi',
     'payments' => 'Pembayaran',
     'driver_payouts' => 'Bayaran Pemandu',
+    'reports' => 'Laporan',
     'admin_users' => 'Pengguna Admin',
     'change_password' => 'Tukar Kata Laluan',
     'logout' => 'Log Keluar',

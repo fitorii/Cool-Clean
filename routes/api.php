@@ -35,6 +35,10 @@ Route::prefix('mobile')->controller(MobileAppController::class)->group(function 
     Route::get('/customers/{user}/bookings/{booking}/history', 'customerHistory');
     Route::post('/customers/{user}/bookings/{booking}/messages', 'customerMessage');
     Route::post('/customers/{user}/bookings/{booking}/rating', 'rateBooking');
+    Route::get('/users/{user}/rating-summary', 'ratingSummary');
+    Route::get('/users/{user}/account-status', 'accountStatus');
+    Route::get('/customers/{user}/app-rating', 'appRatingStatus');
+    Route::post('/customers/{user}/app-rating', 'rateApp');
     Route::get('/drivers/{user}/jobs/available', 'availableJobs');
     Route::get('/drivers/{user}/jobs', 'driverJobs');
     Route::get('/drivers/{user}/earnings', 'driverEarnings');
@@ -48,9 +52,12 @@ Route::prefix('mobile')->controller(MobileAppController::class)->group(function 
     Route::post('/drivers/{user}/jobs/{booking}/reject', 'rejectJob');
     Route::post('/drivers/{user}/jobs/{booking}/status', 'updateJobStatus');
     Route::post('/drivers/{user}/jobs/{booking}/cancel', 'cancelDriverJob');
+    Route::post('/drivers/{user}/jobs/{booking}/rating', 'rateCustomer');
     Route::get('/drivers/{user}/jobs/{booking}/history', 'driverHistory');
     Route::post('/drivers/{user}/jobs/{booking}/messages', 'driverMessage');
     Route::post('/users/{user}/profile', 'updateProfile');
+    Route::get('/users/{user}/reports', 'userReports');
+    Route::post('/users/{user}/reports', 'submitReport');
     Route::post('/users/{user}/device-token', 'registerDeviceToken');
     Route::post('/users/{user}/device-token/delete', 'unregisterDeviceToken');
     Route::post('/users/{user}/password', 'changePassword');

@@ -14,6 +14,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\LiveMapController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
     return view('landing');
@@ -33,6 +34,7 @@ Route::get('/admin/customers', [CustomerController::class, 'index'])->name('admi
 Route::get('/admin/drivers', [DriverController::class, 'index'])->name('admin.drivers');
 Route::post('/admin/drivers/{id}/approve', [DriverController::class, 'approve'])->name('admin.drivers.approve');
 Route::post('/admin/drivers/{id}/reject', [DriverController::class, 'reject'])->name('admin.drivers.reject');
+Route::post('/admin/drivers/{id}/status', [DriverController::class, 'updateStatus'])->whereNumber('id')->name('admin.drivers.status');
 Route::get('/admin/live-operations', [LiveMapController::class, 'index'])->name('admin.live-operations');
 Route::get('/admin/live-operations/data', [LiveMapController::class, 'data'])->name('admin.live-operations.data');
 Route::redirect('/admin/live-operations-new', '/admin/live-operations');
@@ -42,6 +44,9 @@ Route::get('/admin/laundry-locations/create', [LaundryLocationController::class,
 Route::post('/admin/laundry-locations', [LaundryLocationController::class, 'store'])->name('admin.laundry-locations.store');
 Route::get('/admin/payments', [PaymentController::class, 'index'])->name('admin.payments');
 Route::get('/admin/driver-payouts', [DriverPayoutController::class, 'index'])->name('admin.driver-payouts');
+Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports');
+Route::post('/admin/reports/{id}/status', [ReportController::class, 'updateStatus'])->whereNumber('id')->name('admin.reports.update');
+Route::get('/admin/reports/{id}/photo', [ReportController::class, 'photo'])->whereNumber('id')->name('admin.reports.photo');
 
 Route::get('/admin/admin-users', [AdminUserController::class, 'index'])->name('admin.admin-users');
 Route::post('/admin/admin-users', [AdminUserController::class, 'store'])->name('admin.admin-users.store');
